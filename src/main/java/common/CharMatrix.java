@@ -16,6 +16,17 @@ public class CharMatrix {
         matrix = new char[maxCols][maxRows];
     }
 
+    public CharMatrix(List<String> inputLines) {
+        maxRows = inputLines.size();
+        maxCols = inputLines.isEmpty() ? 0 : inputLines.get(0).length();
+        matrix = new char[maxCols][maxRows];
+        for (int row = 0; row < maxRows; row++) {
+            for (int col = 0; col < maxCols; col++) {
+                matrix[col][row] = inputLines.get(row).charAt(col);
+            }
+        }
+    }
+
     /**
      * Get the character at the specified location.
      * 
@@ -24,8 +35,8 @@ public class CharMatrix {
      * @return char
      * 
      */
-    public char get(int cols, int rows) {
-        return matrix[rows][cols];
+    public char get(int col, int row) {
+        return matrix[col][row];
     }
 
     
@@ -35,7 +46,7 @@ public class CharMatrix {
      * @return char
      */
     public char get(CharMatrixLocation location) {
-        return get(location.col(), location.row());
+        return get(location.getCol(), location.getRow());
     }
 
     /**
@@ -46,15 +57,15 @@ public class CharMatrix {
      * @return
      */
     public char getBoundsCheck(CharMatrixLocation location, char errorChar) {
-        int row = location.getRow();
         int col = location.getCol();
+        int row = location.getRow();
 
         if (row < 0 || row >= maxRows || col < 0 || col >= maxCols) {
             // Do nothing as outside bounds
             return errorChar;
         } else {
             // All ok so make assignment
-            return get(row, col);
+            return get(col, row);
         }
     }
 
@@ -158,7 +169,7 @@ public class CharMatrix {
     /**
      * Parse the provided String into the specified row of the matrix.
      * @param row
-     * @param string
+     * @param s
      */
     public void parseRow(int row, String s) {
         setRow(row, s.toCharArray());
@@ -194,12 +205,12 @@ public class CharMatrix {
     }
 
     /**
-     * Returns a Set of all the different characters within th ematrix. You can
+     * Returns a Set of all the different characters within the matrix. You can
      * provide a Set of characters to ignore within the data.
      * 
      * @param skipList A Set that contains a list of Characters to skip (probably
      *                 the '.' character)
-     * @return Set<Character> The list of Characters to be skipped.
+     * @return Set<Character> The characters found in the matrix, excluding any in the skipList.
      */
     public Set<Character> getUniqueChars(Set<Character> skipList) {
         HashSet<Character> charactersUsed = new HashSet<>();

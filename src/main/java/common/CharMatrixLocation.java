@@ -1,11 +1,9 @@
 package common;
 
-import java.util.Objects;
-
 public record CharMatrixLocation(int col, int row) implements Comparable<CharMatrixLocation> {
 
     public CharMatrixLocation(CharMatrixLocation location) {
-        this(location.col, location.row);
+        this(location.getCol(), location.getRow());
     }
 
     public int getRow() {
@@ -16,80 +14,72 @@ public record CharMatrixLocation(int col, int row) implements Comparable<CharMat
         return col;
     }
 
-    
     @Override
     public String toString() {
         return String.format("[X: %d, Y: %d]", col, row);
     }
 
-    public boolean isEequal(CharMatrixLocation otherLocation) {
-        return row == otherLocation.getRow() && col == otherLocation.getCol();
+    public boolean isEqual(CharMatrixLocation otherLocation) {
+        return col == otherLocation.getCol() && row == otherLocation.getRow();
     }
 
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        } else if (!(obj instanceof CharMatrixLocation)) {
-            return false;
-        } else {
-            CharMatrixLocation other = (CharMatrixLocation) obj;
-            return Objects.equals(row, other.row) && Objects.equals(col, other.col);
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(row, col);
-    }
-    
-    /** 
-     * Returns a new CharMatrixLocation object that is the current Location with the CharMatrixOffset added.
-     * @param offset
+    /**
+     * Returns a new CharMatrixLocation object that is the current Location with the
+     * CharMatrixOffset added.
+     *
+     * @param offset Offset to add
      * @return CharMatrixLocation
      */
     public CharMatrixLocation addOffset(CharMatrixOffset offset) {
         return new CharMatrixLocation(col + offset.getColDelta(), row + offset.getRowDelta());
     }
 
-    /** 
-     * Returns a new CharMatrixLocation object that is the current Location with the CharMatrixOffset subtracted.
-     * @param offset
+    /**
+     * Returns a new CharMatrixLocation object that is the current Location with the
+     * CharMatrixOffset subtracted.
+     *
+     * @param offset Offset to subtract
      * @return CharMatrixLocation
      */
     public CharMatrixLocation subtractOffset(CharMatrixOffset offset) {
         return new CharMatrixLocation(col - offset.getColDelta(), row - offset.getRowDelta());
     }
 
+    /**
+     * Orders by column first, then by row.
+     */
     @Override
     public int compareTo(CharMatrixLocation o) {
-        return row == o.row ? Integer.compare(col, o.col) : Integer.compare(row, o.row);
+        return col == o.getCol() ? Integer.compare(row, o.getRow()) : Integer.compare(col, o.getCol());
     }
 
-    /** 
-     * Returns a new CharMatrixLocation object that is the current Location with the provided deltas added.
-     * @param rowDelta
-     * @param colDelta
+    /**
+     * Returns a new CharMatrixLocation object that is the current Location with the
+     * provided deltas added.
+     *
+     * @param colDelta Column delta to add
+     * @param rowDelta Row delta to add
      * @return CharMatrixLocation
      */
-    public CharMatrixLocation addOffset(int rowDelta, int colDelta) {
-        return new CharMatrixLocation(row + rowDelta, col + colDelta);
+    public CharMatrixLocation addOffset(int colDelta, int rowDelta) {
+        return new CharMatrixLocation(col + colDelta, row + rowDelta);
     }
-    
-    
-    /** Provides a CharMatrixOffset object which has the details from the current location to the provided location.
-     * @param otherLocation
+
+    /**
+     * Provides a CharMatrixOffset object which has the details from the current
+     * location to the provided location.
+     *
+     * @param otherLocation Target location
      * @return CharMatrixOffset
      */
     public CharMatrixOffset deltaToLocation(CharMatrixLocation otherLocation) {
         return new CharMatrixOffset(
-            otherLocation.row() - row(),    
-            otherLocation.col() - col()
-        );
+                otherLocation.getCol() - getCol(),
+                otherLocation.getRow() - getRow());
     }
 
     @Override
     public CharMatrixLocation clone() {
-        return new CharMatrixLocation(row, col);
+        return new CharMatrixLocation(col, row);
     }
 }
