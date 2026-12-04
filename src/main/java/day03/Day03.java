@@ -103,8 +103,7 @@ public class Day03 {
 
     /**
      * Given a starting position, the fact that we can only go up and the
-     * constrinats
-     * of the mitrix, look for squares of increasing size starting from that
+     * constraints of the matrix, look for squares of increasing size starting from that
      * position.
      * 
      * @param col
@@ -119,23 +118,11 @@ public class Day03 {
 
         // Iterate from square size of 1 (0 is not valid) to maximum dimension
         for (int squareSideSize = 1; squareSideSize < maxDimension; squareSideSize++) {
-            if (isSquare(col, row, squareSideSize)) {
+            if (isRotatedSquare(col, row, squareSideSize, 0)) {
                 foundSquares++;
             }
         }
         return foundSquares;
-    }
-
-    /**
-     * Given the start point and size, do we have a square at that location?
-     */
-    private boolean isSquare(int col, int row, int size) {
-        if (charMatrix.get(col + size, row + size) == '#' &&
-                charMatrix.get(col + size, row) == '#' &&
-                charMatrix.get(col, row + size) == '#') {
-            return true;
-        }
-        return false;
     }
 
     /**
@@ -184,23 +171,11 @@ public class Day03 {
      * 
      */
     private boolean isRotatedSquare(int col, int row, int size, int offset) {
-        if (DEBUG1) {
-            System.out.printf("Checking rotated square at col=%d, row=%d, size=%d, offset=%d.  Square=", col, row, size,
-                    offset);
-        }
-
-        // Is the point in the matrix?
-        if (!isValidPosition(col, row, size, offset)) {
-            if (DEBUG1) {
-                System.out.println("false on bounds check");
-            }
-            return false;
-        }
 
         // Check if the other 3 corners of the rotated square are '#'.
-        if (charMatrix.get(col + size - offset, row + size + offset) == '#' &&
-                charMatrix.get(col + size, row + offset) == '#' &&
-                charMatrix.get(col - offset, row + size) == '#') {
+        if (charMatrix.getBoundsCheck(col + size - offset, row + size + offset, '.') == '#' &&
+                charMatrix.getBoundsCheck(col + size, row + offset, '.') == '#' &&
+                charMatrix.getBoundsCheck(col - offset, row + size, '.') == '#') {
 
             if (DEBUG2) {
                 // Show what we have found in the temporary matrix.
@@ -208,43 +183,26 @@ public class Day03 {
             }
 
             if (DEBUG1) {
-                System.out.println("true");
+                System.out.printf("Checking rotated square at col=%d, row=%d, size=%d, offset=%d.  Square=true%n", col,
+                        row, size, offset);
             }
             return true;
         }
 
         if (DEBUG1) {
-            System.out.println("false");
+            System.out.printf("Checking rotated square at col=%d, row=%d, size=%d, offset=%d.  Square=false%n", col,
+                    row, size, offset);
         }
         return false;
     }
 
-    
     /**
-     * Checks if the specified position and the corners of a rotated square of the given size and offset are within the bounds of the matrix.
+     * Displays a temporary matrix showing the rotated square at the specified
+     * position with the given size and offset.
      * 
-     * @param col The column index of the top-left corner of the square.
-     * @param row The row index of the top-left corner of the square.
-     * @param size The size of the square.
-     * @param offset The offset used for rotation.
-     * @return Returns true if all the corners of the rotated square are within the matrix bounds, false otherwise.
-     */
-    private boolean isValidPosition(int col, int row, int size, int offset) {
-        return col >= 0 && col < charMatrix.getCols() && row >= 0 && row < charMatrix.getRows() &&
-               col + size - offset >= 0 && col + size - offset < charMatrix.getCols() &&
-               row + size + offset >= 0 && row + size + offset < charMatrix.getRows() &&
-               col + size >= 0 && col + size < charMatrix.getCols() &&
-               row + offset >= 0 && row + offset < charMatrix.getRows() &&
-               col - offset >= 0 && col - offset < charMatrix.getCols() &&
-               row + size >= 0 && row + size < charMatrix.getRows();
-    }
-
-    /**
-     * Displays a temporary matrix showing the rotated square at the specified position with the given size and offset.
-     * 
-     * @param col The column index of the top-left corner of the square.
-     * @param row The row index of the top-left corner of the square.
-     * @param size The size of the square.
+     * @param col    The column index of the top-left corner of the square.
+     * @param row    The row index of the top-left corner of the square.
+     * @param size   The size of the square.
      * @param offset The offset used for rotation.
      */
     private void showRotatedSquare(int col, int row, int size, int offset) {

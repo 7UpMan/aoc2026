@@ -88,9 +88,39 @@ public class CharMatrix {
     }
 
     /**
+     * Get the character at the specified location, throwing an exception
+     * with a descriptive message if the location is outside of the matrix.
+     *
+     * @param col
+     * @param row
+     * @return char
+     * @throws IndexOutOfBoundsException if col or row is outside the matrix
+     */
+    public char getChecked(int col, int row) {
+        if (row < 0 || row >= maxRows || col < 0 || col >= maxCols) {
+            throw new IndexOutOfBoundsException(String.format(
+                    "Location (col=%d, row=%d) is outside matrix of %d cols x %d rows",
+                    col, row, maxCols, maxRows));
+        }
+        return get(col, row);
+    }
+
+    /**
+     * Get the character at the specified location, throwing an exception
+     * with a descriptive message if the location is outside of the matrix.
+     *
+     * @param location
+     * @return char
+     * @throws IndexOutOfBoundsException if the location is outside the matrix
+     */
+    public char getChecked(CharMatrixLocation location) {
+        return getChecked(location.getCol(), location.getRow());
+    }
+
+    /**
      * Set the character at the specified location to the given
      * character.
-     * 
+     *
      * @param col
      * @param row
      * @param theChar
