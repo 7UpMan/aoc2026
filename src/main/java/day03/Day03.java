@@ -30,7 +30,7 @@ public class Day03 {
     private static final boolean PART2 = true;
     private static final String FILENAME = "Input.txt";
     // private static final String FILENAME = "Test18.txt";
-    private static final String DISPLAY_TEXT = "The solution to part %d is %s and took %d miliseconds%n";
+    private static final String DISPLAY_TEXT = "The solution to part %d is %s and took %d milliseconds%n";
 
     // Variables for this problem
     private CharMatrix charMatrix = null;
