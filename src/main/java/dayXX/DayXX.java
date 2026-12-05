@@ -26,8 +26,8 @@ public class DayXX {
     private static final boolean DEBUG = false;
     private static final boolean PART1 = true;
     private static final boolean PART2 = true;
-    private static final String FILENAME = "Input.txt";
-    // private static final String FILENAME = "Test1.txt";
+    // private static final String FILENAME = "Input.txt";
+    private static final String FILENAME = "Test1.txt";
     private static final String DISPLAY_TEXT = "The solution to part %d is %s and took %d miliseconds%n";
 
     // Variables for this problem
