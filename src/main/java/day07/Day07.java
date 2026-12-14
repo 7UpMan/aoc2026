@@ -16,7 +16,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import day07.Day07.Coordinate;
+import common.Fraction;
+import common.Location;
 
 /**
  * To solve https://adventofcode.com/2026/day/7
@@ -55,7 +56,7 @@ public class Day07 {
     // Variables for this problem
     List<Instruction> instructions = new ArrayList<>();
 
-    public static HashMap<String, Coordinate> nameToCoordinateMap = new HashMap<>();
+    public static HashMap<String, Location> nameToLocationMap = new HashMap<>();
 
     /**
      * *****************************************************************************
@@ -72,8 +73,8 @@ public class Day07 {
             Matcher m;
             if ((m = LOCATION_PATTERN.matcher(line)).matches()) {
                 // A is at x,y
-                Location loc = new Location(m.group(1), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
-                instructions.add(loc);
+                FixedLocation fixedLocation = new FixedLocation(m.group(1), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
+                instructions.add(fixedLocation);
 
             } else if ((m = OFFSET_PATTERN.matcher(line)).matches()) {
                 // A is x,y from B -> offset from source B to target A
@@ -109,11 +110,11 @@ public class Day07 {
      */
     public String solve1() {
 
-        buildNameToCoordinateMap();
+        buildNameToLocationMap();
 
-        Coordinate aCoord = nameToCoordinateMap.get("SHOVEL");
+        Location shovelLocation = nameToLocationMap.get("SHOVEL");
 
-        return String.format("%d,%d", aCoord.x(), aCoord.y());
+        return String.format("%d,%d", shovelLocation.col(), shovelLocation.row());
 
     }
 
@@ -241,27 +242,27 @@ public class Day07 {
                 instructions.size(), pivots.size(), solvedCount, redundantCount);
 
         // Sanity check: this method should agree with part 1 on SHOVEL.
-        System.out.println("SHOVEL is at " + solvedCoordinate(pivots, "SHOVEL"));
+        System.out.println("SHOVEL is at " + solvedLocation(pivots, "SHOVEL"));
 
-        Coordinate x = solvedCoordinate(pivots, "X");
-        if (x == null) {
+        Location xLocation = solvedLocation(pivots, "X");
+        if (xLocation == null) {
             return "X cannot be determined";
         }
-        return String.format("%d,%d", x.x(), x.y());
+        return String.format("%d,%d", xLocation.col(), xLocation.row());
     }
 
     /**
      * Get the position of a name from the finished pivot rows, or null if the
      * name can't be determined.
      */
-    private Coordinate solvedCoordinate(Map<String, Equation> pivots, String name) {
+    private Location solvedLocation(Map<String, Equation> pivots, String name) {
         Equation row = pivots.get(name);
         if (row == null || !row.isSolved()) {
             return null;
         }
         // The answer should be a whole number. If it isn't, something is wrong
         // and it's better to stop than to round.
-        return new Coordinate(Math.toIntExact(row.cx.toLongExact()), Math.toIntExact(row.cy.toLongExact()));
+        return new Location(Math.toIntExact(row.cx.toLongExact()), Math.toIntExact(row.cy.toLongExact()));
     }
 
     /**
@@ -278,10 +279,10 @@ public class Day07 {
         Equation eq = new Equation();
         switch (instruction) {
             // A is at x,y -> A = (x, y)
-            case Location loc -> {
-                eq.addTerm(loc.name(), Fraction.of(1));
-                eq.cx = Fraction.of(loc.x());
-                eq.cy = Fraction.of(loc.y());
+            case FixedLocation fixedLocation -> {
+                eq.addTerm(fixedLocation.name(), Fraction.of(1));
+                eq.cx = Fraction.of(fixedLocation.x());
+                eq.cy = Fraction.of(fixedLocation.y());
             }
             // A is x,y from B -> A = B + (x, y) -> A - B = (x, y)
             case AbsoluteOffset offset -> {
@@ -314,8 +315,8 @@ public class Day07 {
 
 
 
-    private void buildNameToCoordinateMap() {
-        nameToCoordinateMap.clear();
+    private void buildNameToLocationMap() {
+        nameToLocationMap.clear();
         // Keep adding things until we can't add any more. This is a bit brute force but
         // it works.
         boolean dataChanged = false;
@@ -333,8 +334,8 @@ public class Day07 {
     private boolean processInstructions() {
         boolean recordAdded = false;
         for (Instruction instruction : instructions) {
-            if (!nameToCoordinateMap.containsKey(instruction.name()) && instruction.canCalculate()) {
-                nameToCoordinateMap.put(instruction.name(), instruction.getCoordinate());
+            if (!nameToLocationMap.containsKey(instruction.name()) && instruction.canCalculate()) {
+                nameToLocationMap.put(instruction.name(), instruction.getLocation());
                 recordAdded = true;
             }
         }
@@ -385,15 +386,15 @@ public class Day07 {
      * A rule that can give the position of one named point (name()) once the
      * points it relies on are known.
      */
-    public sealed interface Instruction permits Location, AbsoluteOffset, Midpoint, EqualDistance {
+    public sealed interface Instruction permits FixedLocation, AbsoluteOffset, Midpoint, EqualDistance {
         String name();
 
         boolean canCalculate();
 
-        Coordinate getCoordinate();
+        Location getLocation();
     }
 
-    public record Location(String name, int x, int y) implements Instruction {
+    public record FixedLocation(String name, int x, int y) implements Instruction {
 
         @Override
         public boolean canCalculate() {
@@ -401,8 +402,8 @@ public class Day07 {
         }
 
         @Override
-        public Coordinate getCoordinate() {
-            return new Coordinate(x, y);
+        public Location getLocation() {
+            return new Location(x, y);
         }
 
         @Override
@@ -415,13 +416,13 @@ public class Day07 {
 
         @Override
         public boolean canCalculate() {
-            return nameToCoordinateMap.containsKey(sourceName);
+            return nameToLocationMap.containsKey(sourceName);
         }
 
         @Override
-        public Coordinate getCoordinate() {
-            Coordinate sourceCoord = nameToCoordinateMap.get(sourceName);
-            return new Coordinate(sourceCoord.x() + x, sourceCoord.y() + y);
+        public Location getLocation() {
+            Location sourceLocation = nameToLocationMap.get(sourceName);
+            return sourceLocation.addOffset(x, y);
         }
 
         @Override
@@ -444,14 +445,15 @@ public class Day07 {
 
         @Override
         public boolean canCalculate() {
-            return nameToCoordinateMap.containsKey(name1) && nameToCoordinateMap.containsKey(name2);
+            return nameToLocationMap.containsKey(name1) && nameToLocationMap.containsKey(name2);
         }
 
         @Override
-        public Coordinate getCoordinate() {
-            Coordinate mid = nameToCoordinateMap.get(name1);
-            Coordinate other = nameToCoordinateMap.get(name2);
-            return new Coordinate(2 * mid.x() - other.x(), 2 * mid.y() - other.y());
+        public Location getLocation() {
+            Location midLocation = nameToLocationMap.get(name1);
+            Location otherLocation = nameToLocationMap.get(name2);
+            // Step from the other end to the middle, then the same again
+            return midLocation.addOffset(otherLocation.deltaToLocation(midLocation));
         }
 
         @Override
@@ -464,107 +466,19 @@ public class Day07 {
 
         @Override
         public boolean canCalculate() {
-            return nameToCoordinateMap.containsKey(name1) && nameToCoordinateMap.containsKey(name2);
+            return nameToLocationMap.containsKey(name1) && nameToLocationMap.containsKey(name2);
         }
 
         @Override
-        public Coordinate getCoordinate() {
-            Coordinate coord1 = nameToCoordinateMap.get(name1);
-            Coordinate coord2 = nameToCoordinateMap.get(name2);
-            return new Coordinate((coord1.x() + coord2.x()) / 2, (coord1.y() + coord2.y()) / 2);
+        public Location getLocation() {
+            Location location1 = nameToLocationMap.get(name1);
+            Location location2 = nameToLocationMap.get(name2);
+            return new Location((location1.col() + location2.col()) / 2, (location1.row() + location2.row()) / 2);
         }
 
         @Override
         public String toString() {
             return String.format("%s is between %s and %s", name, name1, name2);
-        }
-    }
-
-    public record Coordinate(int x, int y) {
-        @Override
-        public String toString() {
-            return String.format("(%d,%d)", x, y);
-        }
-    }
-
-    /**
-     * An exact fraction num/den. Used instead of double so that "is this
-     * exactly zero?" checks are reliable: with doubles, 1/3 + 1/3 + 1/3 - 1
-     * may not be exactly 0.
-     *
-     * Always stored in lowest terms with a positive denominator, so equal
-     * values are equal records (2/4 and -1/-2 are both stored as 1/2).
-     * The arithmetic uses the *Exact methods so overflow throws an exception
-     * rather than silently giving a wrong answer.
-     */
-    public record Fraction(long num, long den) {
-
-        // Compact constructor: runs before the fields are set, so we can tidy
-        // the values up here.
-        public Fraction {
-            if (den == 0) {
-                throw new ArithmeticException("Zero denominator");
-            }
-            if (den < 0) { // keep the sign on the numerator
-                num = Math.negateExact(num);
-                den = Math.negateExact(den);
-            }
-            long g = gcd(Math.abs(num), den); // gcd(0, den) = den, so 0 becomes 0/1
-            num /= g;
-            den /= g;
-        }
-
-        public static Fraction of(long n) {
-            return new Fraction(n, 1);
-        }
-
-        private static long gcd(long a, long b) {
-            while (b != 0) {
-                long t = a % b;
-                a = b;
-                b = t;
-            }
-            return a;
-        }
-
-        public Fraction add(Fraction o) {
-            // a/b + c/d = (ad + cb) / bd
-            return new Fraction(Math.addExact(Math.multiplyExact(num, o.den), Math.multiplyExact(o.num, den)),
-                    Math.multiplyExact(den, o.den));
-        }
-
-        public Fraction subtract(Fraction o) {
-            return add(o.negate());
-        }
-
-        public Fraction multiply(Fraction o) {
-            return new Fraction(Math.multiplyExact(num, o.num), Math.multiplyExact(den, o.den));
-        }
-
-        public Fraction divide(Fraction o) {
-            // Dividing by c/d is multiplying by d/c
-            return multiply(new Fraction(o.den, o.num));
-        }
-
-        public Fraction negate() {
-            return new Fraction(Math.negateExact(num), den);
-        }
-
-        public boolean isZero() {
-            return num == 0;
-        }
-
-        /** The value as a long, or an exception if it isn't a whole number. */
-        public long toLongExact() {
-            if (den != 1) {
-                throw new ArithmeticException(this + " is not a whole number");
-            }
-            return num;
-        }
-
-        @Override
-        public String toString() {
-            return den == 1 ? Long.toString(num) : num + "/" + den;
         }
     }
 
