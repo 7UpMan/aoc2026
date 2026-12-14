@@ -1,10 +1,12 @@
 package common;
 
-import java.io.BufferedWriter;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
+/**
+ * General helper methods that don't belong to any other class.
+ */
 public class Tools {
 
     private Tools() {
@@ -12,24 +14,19 @@ public class Tools {
     }
 
     /**
-     * Write the given text to a file.  No error is thrown on failure, just used for debugging.
-     * 
-     * @param fileName
-     * @param text
+     * Write the given text to a file as UTF-8, replacing anything already in it.
+     * As this is only used for debugging, a failure does not stop the program;
+     * a warning is printed to stderr instead.
+     *
+     * @param fileName file to write to
+     * @param text     text to write
      */
     public static void writeFile(String fileName, String text) {
-        BufferedWriter writer = null;
         try {
-            writer = new BufferedWriter(new OutputStreamWriter(
-                    new FileOutputStream(fileName), "utf-8"));
-            writer.write(text);
+            // Opens, writes and closes the file in one go
+            Files.writeString(Path.of(fileName), text);
         } catch (IOException ex) {
-            // Report
-        } finally {
-            try {
-                writer.close();
-            } catch (Exception ex) {
-                /* ignore */}
+            System.err.printf("Could not write %s: %s%n", fileName, ex);
         }
     }
 

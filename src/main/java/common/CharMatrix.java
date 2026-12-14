@@ -5,17 +5,34 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * A fixed-size 2D grid of characters, typically built from the lines of a puzzle
+ * input. Positions are always given as column first, then row, and are stored
+ * internally as matrix[col][row].
+ */
 public class CharMatrix {
     private int maxRows = 0;
     private int maxCols = 0;
     private char[][] matrix = null;
 
+    /**
+     * Create an empty matrix of the given size. Note the order: columns first.
+     *
+     * @param cols number of columns
+     * @param rows number of rows
+     */
     public CharMatrix(int cols, int rows) {
         maxRows = rows;
         maxCols = cols;
         matrix = new char[maxCols][maxRows];
     }
 
+    /**
+     * Create a matrix from input lines, one line per row. The width is taken from
+     * the first line, so every line is expected to be the same length.
+     *
+     * @param inputLines lines of the puzzle input
+     */
     public CharMatrix(List<String> inputLines) {
         maxRows = inputLines.size();
         maxCols = inputLines.isEmpty() ? 0 : inputLines.get(0).length();
@@ -28,12 +45,13 @@ public class CharMatrix {
     }
 
     /**
-     * Get the character at the specified location.
-     * 
+     * Get the character at the specified location. There is no bounds check, so
+     * an ArrayIndexOutOfBoundsException is thrown if the location is outside the
+     * matrix.
+     *
      * @param col
      * @param row
      * @return char
-     * 
      */
     public char get(int col, int row) {
         return matrix[col][row];
@@ -41,30 +59,31 @@ public class CharMatrix {
 
     
     /** 
-     * Returns the char at the specified location.
+     * Get the character at the specified location. There is no bounds check.
+     *
      * @param location
      * @return char
      */
-    public char get(CharMatrixLocation location) {
-        return get(location.getCol(), location.getRow());
+    public char get(Location location) {
+        return get(location.col(), location.row());
     }
 
     /**
      * Get the character at the specified location, but if the location is outside of the matrix
      * then return the provided errorChar.
      * @param location
-     * @param errorChar
-     * @return
+     * @param errorChar char to return if the location is outside the matrix
+     * @return the char at the location, or errorChar
      */
-    public char getBoundsCheck(CharMatrixLocation location, char errorChar) {
-        int col = location.getCol();
-        int row = location.getRow();
+    public char getBoundsCheck(Location location, char errorChar) {
+        int col = location.col();
+        int row = location.row();
 
         if (row < 0 || row >= maxRows || col < 0 || col >= maxCols) {
-            // Do nothing as outside bounds
+            // Outside bounds, so return the error char
             return errorChar;
         } else {
-            // All ok so make assignment
+            // All ok so return the char
             return get(col, row);
         }
     }
@@ -74,15 +93,15 @@ public class CharMatrix {
      * then return the provided errorChar.
      * @param col
      * @param row
-     * @param errorChar
-     * @return
+     * @param errorChar char to return if the location is outside the matrix
+     * @return the char at the location, or errorChar
      */
     public char getBoundsCheck(int col, int row, char errorChar) {
         if (row < 0 || row >= maxRows || col < 0 || col >= maxCols) {
-            // Do nothing as outside bounds
+            // Outside bounds, so return the error char
             return errorChar;
         } else {
-            // All ok so make assignment
+            // All ok so return the char
             return get(col, row);
         }
     }
@@ -113,13 +132,13 @@ public class CharMatrix {
      * @return char
      * @throws IndexOutOfBoundsException if the location is outside the matrix
      */
-    public char getChecked(CharMatrixLocation location) {
-        return getChecked(location.getCol(), location.getRow());
+    public char getChecked(Location location) {
+        return getChecked(location.col(), location.row());
     }
 
     /**
      * Set the character at the specified location to the given
-     * character.
+     * character. There is no bounds check.
      *
      * @param col
      * @param row
@@ -132,13 +151,13 @@ public class CharMatrix {
     
     /** 
      * Set the character at the specified location to the given
-     * character.
-     * 
+     * character. There is no bounds check.
+     *
      * @param location
      * @param theChar
      */
-    public void set(CharMatrixLocation location, char theChar) {
-        set(location.getCol(), location.getRow(), theChar);
+    public void set(Location location, char theChar) {
+        set(location.col(), location.row(), theChar);
     }
 
     
@@ -169,23 +188,25 @@ public class CharMatrix {
      * @param theChar Char to store
      * @return boolean true if the data was stored (i.e. within bounds), false if outside of bounds.
      */
-    public boolean setBoundsCheck(CharMatrixLocation location, char theChar) {
-        return setBoundsCheck(location.getCol(), location.getRow(), theChar);
+    public boolean setBoundsCheck(Location location, char theChar) {
+        return setBoundsCheck(location.col(), location.row(), theChar);
     }
 
     /**
      * Check to see if the provided location is valid within the matrix.
      * @param location
-     * @return
+     * @return true if the location is inside the matrix
      */
-    public boolean isLocationValid(CharMatrixLocation location) {
-        return !(location.getRow() < 0 || location.getRow() >= maxRows || 
-        location.getCol() < 0 || location.getCol() >= maxCols);
+    public boolean isLocationValid(Location location) {
+        return !(location.row() < 0 || location.row() >= maxRows || 
+        location.col() < 0 || location.col() >= maxCols);
     }
 
 
     /**
-     * Set the specified row to the provided char array.
+     * Set the specified row to the provided char array. Any characters beyond
+     * the width of the matrix are ignored, and if the array is shorter than the
+     * row then the rest of the row is left unchanged.
      * @param row
      * @param newRow
      */
@@ -207,7 +228,7 @@ public class CharMatrix {
     
     
     /**
-     * Get the maximum number of rows. 
+     * Get the number of rows.
      * @return int
      */
     public int getRows() {
@@ -216,13 +237,19 @@ public class CharMatrix {
 
     
     /** 
-     * Get the maximum number of columns.
+     * Get the number of columns.
      * @return int
      */
     public int getCols() {
         return maxCols;
     }
 
+    /**
+     * Get the specified row as a String.
+     *
+     * @param row
+     * @return String
+     */
     public String getRow(int row) {
         StringBuilder sb = new StringBuilder();
 
@@ -258,6 +285,10 @@ public class CharMatrix {
         return charactersUsed;
     }
 
+    /**
+     * The whole matrix as text, one row per line.
+     */
+    @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
 
@@ -284,6 +315,12 @@ public class CharMatrix {
         }
     }
 
+    /**
+     * Count how many times the provided character appears in the matrix.
+     *
+     * @param theChar
+     * @return int
+     */
     public int countChar(char theChar) {
         int count=0;
         for (int row = 0; row < maxRows; row++) {
@@ -298,18 +335,18 @@ public class CharMatrix {
 
 
     /**
-     * Provide a List of all the CharMatrixLocations that hold the provided character.
-     * 
+     * Provide a List of all the Locations that hold the provided character.
+     *
      * @param theChar
-     * @return List<CharMatrixLocation>
+     * @return List<Location>
      */
-    public List<CharMatrixLocation> getAllLocations(char theChar) {
-        ArrayList<CharMatrixLocation> locations = new ArrayList<>();
+    public List<Location> getAllLocations(char theChar) {
+        ArrayList<Location> locations = new ArrayList<>();
 
         for (int row = 0; row < maxRows; row++) {
             for (int col = 0; col < maxCols; col++) {
                 if (matrix[col][row] == theChar) {
-                    locations.add(new CharMatrixLocation(col, row));
+                    locations.add(new Location(col, row));
                 }
             }
         }
@@ -318,31 +355,35 @@ public class CharMatrix {
 
     
     /** 
-     * Provide the unique CMLocation that holds the provided character.
+     * Provide the unique Location that holds the provided character.
      * There must be exactly one such location otherwise the program
      * will exit with an error.
      * 
      * @param theChar
-     * @return CharMatrixLocation
+     * @return Location
      */
-    public CharMatrixLocation getUniqCharLocation(char theChar) {
-        ArrayList<CharMatrixLocation> locations = new ArrayList<>();
+    public Location getUniqCharLocation(char theChar) {
+        ArrayList<Location> locations = new ArrayList<>();
 
         for (int row = 0; row < maxRows; row++) {
             for (int col = 0; col < maxCols; col++) {
                 if (matrix[col][row] == theChar) {
-                    locations.add(new CharMatrixLocation(col, row));
+                    locations.add(new Location(col, row));
                 }
             }
         }
         
         if (locations.size() != 1) {
-            System.err.printf("Only expecting 1 occurance of %c, got %d.  Stopping!!%n", theChar, locations.size());
+            System.err.printf("Only expecting 1 occurrence of %c, got %d.  Stopping!!%n", theChar, locations.size());
             System.exit(1);
         }
         return locations.get(0);
     }
 
+    /**
+     * Make an independent copy of the matrix, so changes to the copy do not
+     * affect the original.
+     */
     @Override
     public CharMatrix clone() {
         CharMatrix newMatrix = new CharMatrix(maxCols, maxRows);
